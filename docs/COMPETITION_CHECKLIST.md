@@ -18,7 +18,7 @@ Everything goes in `ShooterConstants.java`. [Why these matter](SHOOTER_RECIPE.md
 | Leader and follower CAN IDs | | Tuner |
 | Do the motors face opposite ways? | | Look |
 | Gearing (motor turns per wheel turn) | | Count teeth |
-| Inertia of each spinning part, and how many | | CAD |
+| Total inertia of everything that spins, without the motor rotors | | CAD, or add up the parts |
 | Wheel diameter, ball mass (simulation only) | | Calipers and scale |
 
 - **FOC:** it needs a Phoenix Pro license, which we don't have, so the code turns it off. If that changes, change `getKrakenX60` to `getKrakenX60Foc`, and set `withEnableFOC(true)` in both places in `Shooter.java`.
@@ -114,7 +114,7 @@ Optional: measure the motor inertia from a spin-up, to improve kA and the simula
 
 **If the mechanism changed,** don't tune around it:
 
-- **Wheels or shaft parts:** recalculate kA, then check kP with balls.
+- **Wheels or shaft parts:** update `SHOOTER_INERTIA`, recalculate kA, then check kP with balls.
 - **Gearing or motors:** go back to step 1.
 - **Motor removed or replaced:** redo step 4.
 - **Bearings or anything rubbing:** measure kS again (step 5).

@@ -84,7 +84,7 @@ kV = 12 / top speed        (top speed in wheel rotations per second)
 torque per volt = 2 * gearing * Kt / R
 ```
 
-**4. Add up the moment of inertia.** The **moment of inertia** says how hard something is to spin up. It's to turning what mass is to moving in a straight line. CAD gives it for each part, here in g·mm². Multiply by 1e-9 to get kg·m².
+**4. Add up the moment of inertia.** The **moment of inertia** says how hard something is to spin up. It's to turning what mass is to moving in a straight line. CAD can give you the total for everything that spins, or the value for each part so you can add them up. Here are the parts, in g·mm². Multiply by 1e-9 to get kg·m². The code takes only the total, as `SHOOTER_INERTIA`.
 
 | Part | How many | Moment of inertia, each |
 | --- | --- | --- |
@@ -336,7 +336,7 @@ The [competition checklist](COMPETITION_CHECKLIST.md) has these steps in a form 
    inertia = kA * torque per volt / 2π
    ```
 
-   What's left over after the wheels, pulleys and shaft is the two rotors, plus any error in the other figures. Put half of it in `ROTOR_INERTIA`. The result is rough, because the time is so short. WPILib's SysId tool is a more thorough way to measure kA.
+   What's left over after `SHOOTER_INERTIA` is the two rotors, plus any error in the other figures. Put half of it in `ROTOR_INERTIA`. The result is rough, because the time is so short. WPILib's SysId tool is a more thorough way to measure kA.
 5. **Feedforward only.** In Teleoperated, ask for 40 rps and 60 rps. It should be close.
 6. **kP**, as in step 5. Then run balls through, and log the dip and recovery.
 7. **Shots.** Only now work out which speed scores from each distance.
