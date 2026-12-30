@@ -45,6 +45,8 @@ follower.setControl(new Follower(LEADER_ID, MotorAlignmentValue.Opposed));
 
 `Opposed` is there because the motors face opposite ways. If it were wrong, they would push against each other, with a lot of current and no motion.
 
+**The sign of current doesn't show direction.** Positive means the motor is pushing the wheels along. Negative means it's holding them back. So when all is well, both motors read about the same, even though they face opposite ways.
+
 Coast mode lets the wheels spin down by themselves.
 
 ## Step 2: Calculate kV and kA
@@ -125,9 +127,17 @@ Start the simulator again, choose **Utility** in Robot State and enable. The rob
 | -0.5 | Turn slowly backward | Stay small |
 | 0 | Coast to a stop | Read 0 |
 
+In the simulator, forward means `Velocity (rps)` is positive. It can't catch a wrong `LEADER_CLOCKWISE_IS_FORWARD`, because it uses the same constant, so on the real robot watch the wheels. It does catch a wrong follower setting.
+
 If a row is wrong, stop and fix it. Two motors fighting show up as **current that stays high while nothing turns.**
 
-### Measure kV
+### Measure kV and kS
+
+A real shooter also has friction. **kS** is the voltage it takes just to overcome it, about the same at every speed. That adds a term to the model:
+
+```
+volts = kS + kV * velocity + kA * acceleration
+```
 
 Set the test volts to 3, wait for the speed to settle, and write it down. Do the same at 6. Then:
 
@@ -136,7 +146,7 @@ kV = (6 - 3) / (speed2 - speed1)
 kS = 3 - kV * speed1
 ```
 
-**kS** is the voltage that only overcomes friction. Using two speeds separates it from kV: friction costs the same voltage at both, and kV's share grows with speed.
+Using two speeds separates kS from kV: friction costs the same voltage at both, and kV's share grows with speed.
 
 The simulation has no friction, so kS should come out near 0, and kV within 2% of your calculation. If it doesn't, check these:
 
@@ -153,7 +163,16 @@ The simulation has no friction, so kS should come out near 0, and kV within 2% o
 
 ## Step 4: Spin up on feedforward alone
 
-Put your kV and kA in `ShooterConstants.java`, leave `KP` at 0, restart, choose **Teleoperated** and press **C**. The wheels reach 60 rps and stay there, with no feedback at all.
+**Checkpoint:** put your kV and kA in `ShooterConstants.java` and restart the simulator. Then check `Tunables > Shooter`:
+
+| Tunable | Value |
+| --- | --- |
+| `kV`, `kA` | Yours |
+| `kS`, `kP` | 0 |
+| `Test volts` | 0 |
+| `Sim friction (V)` | 0 |
+
+Choose **Teleoperated** and press **C**. The wheels reach 60 rps and stay there, with no feedback at all.
 
 ### What kA tells you
 
@@ -163,9 +182,13 @@ Give a motor a step in voltage, and the speed rises quickly at first, then level
 time constant = kA / kV
 ```
 
-Calculate yours. It is very short.
+Calculate this shooter's time constant from your kA and kV. It is very short.
 
-So from a stop, the model expects to be within 2 rps of 40 rps after about three time constants. The simulator takes about 0.13 s, which is longer. The model assumes the motor gets whatever current the voltage asks for, but `STATOR_CURRENT_LIMIT` holds it back. **A big change in speed is limited by current. A small one follows the model.**
+Each time constant covers 63% of what's left, so 37% remains. Starting 40 rps short, you're 15 short after one, 5.5 after two and 2 after three. So the model expects to be within 2 rps after about three time constants.
+
+The target isn't a point. Like the circle around a bullseye, it has a size: anything from 38 to 42 rps counts. Engineers often call a response settled after five time constants, when under 1% is left, but what counts here is being inside the tolerance, which can come much sooner.
+
+The simulator takes about 0.13 s, which is longer. The model assumes the motor gets whatever current the voltage asks for, but `STATOR_CURRENT_LIMIT` holds it back. **A big change in speed is limited by current. A small one follows the model.**
 
 `VelocityVoltage` uses kA only if the request says what acceleration it wants. Here the goal jumps and then stays put, so kA does nothing in this code. You need it for step 6, and to predict how fast the shooter can respond.
 
@@ -213,7 +236,7 @@ Feedback shrinks both, but doesn't remove them. Check one row against `voltage e
 
 Getting a ball moving takes energy out of the wheels, so their speed dips. This is what kP is really for.
 
-Press **C**, wait until `At speed` is true, then press **V**. Read `Last dip (rps)` and `Last recovery (s)`. Recovery is the time from leaving the tolerance of 2 rps to getting back inside it.
+Press **C**, wait until `At speed` is true, then press **V**. Read `Last dip (rps)` and `Last recovery (s)`. Recovery is the time from leaving the tolerance of 2 rps to getting back inside it. Take times from `Last recovery`, not from the plot, which is too coarse for them.
 
 | kP at 60 rps | Dip | Recovery |
 | --- | --- | --- |
@@ -229,6 +252,8 @@ Your numbers may differ a little from run to run, especially the small ones.
 More kP means a smaller dip, until the loop starts chasing itself. In simulation that happens between 1.2 and 1.5. It happens because the controller acts on a speed that is a few milliseconds old, and this shooter changes a lot in a few milliseconds.
 
 **A way to choose:** start at 0.1 and double it until the speed hunts or `Volts` turns jagged, then go back to about half.
+
+**Don't judge by speed alone.** The wheels are too heavy to follow voltage that jumps up and down, so the speed can look nearly right while the motors are being slammed. Each mismatch between the applied voltage and the motor's own voltage drives current through `R`, which is tiny, and that current makes heat. A free-running shooter that is properly tuned draws little current and stays cool. Watch `Volts` and `Leader current (A)` too: both should be calm while the speed holds.
 
 The simulated ball is an estimate. A real one squashes and slips, so a real dip can be quite different. Compare yours with a log and with video.
 

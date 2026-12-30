@@ -33,6 +33,8 @@ Name: ______________________    Date: ______________
 
 ## Measure
 
+**kS** is the voltage that only overcomes friction.
+
 | Quantity | No friction | `Sim friction (V)` = 0.3 |
 | --- | --- | --- |
 | Speed with 3 V | | |

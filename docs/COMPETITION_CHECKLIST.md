@@ -46,7 +46,7 @@ Everything goes in `ShooterConstants.java`. [Why these matter](SHOOTER_RECIPE.md
 [Why](SHOOTER_RECIPE.md#step-7-move-to-the-real-robot)
 
 - [ ] Enable in **Utility** mode with `Test volts` at 1.
-- [ ] **The shaft turns, and both currents drop to nearly nothing.** If it doesn't turn, disable at once: the motors are fighting. Check `FOLLOWER_OPPOSES_LEADER` and both IDs.
+- [ ] **The shaft turns, and both currents drop to nearly nothing.** If it doesn't turn, disable at once: the motors are fighting. Check `FOLLOWER_OPPOSES_LEADER` and both IDs. (Current's sign shows pushing or holding back, not direction, so the two should look alike.)
 - [ ] The wheels turn the way that throws the ball **out**. If not, flip `LEADER_CLOCKWISE_IS_FORWARD` and redeploy.
 - [ ] `Velocity (rps)` is positive.
 - [ ] **Pass:** all three.
@@ -71,7 +71,8 @@ Everything goes in `ShooterConstants.java`. [Why these matter](SHOOTER_RECIPE.md
 
 - [ ] Start with kP = 0.1. Double it until the speed hunts, the shooter sounds rough or `Volts` turns jagged, then go back to about half.
 - [ ] Leave kI and kD at 0.
-- [ ] **Pass:** `At speed` comes on within a second at every speed, and stays on.
+- [ ] Hold the fastest speed for a minute with no balls. A good speed trace isn't enough: voltage that jumps up and down heats the motors while the speed looks fine.
+- [ ] **Pass:** `At speed` comes on within a second at every speed, and stays on. `Volts` is steady, both currents are small, and the motors stay cool.
 
 ## 8. Shoot
 
@@ -107,6 +108,7 @@ Optional: measure the motor inertia from a spin-up, to improve kA and the simula
 | Shots now fall short, `At speed` still on | Worn wheels, hood moved, or different balls. Not a gain |
 | Speed low at every goal | More friction: bearings, a rubbing wheel |
 | Takes longer to recover than it used to | Weak battery, or a motor not helping. Compare the two currents |
+| Motors hot after spinning with no balls | `Volts` and current: kP too high, or something rubbing |
 | New rattle or speed hunting | Loose wheel, pulley or set screw. Fix it before retuning |
 | Doesn't spin | Wrong CAN ID, breaker, or the follower never got its request after a reboot: restart the robot code |
 
