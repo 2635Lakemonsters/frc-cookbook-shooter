@@ -4,7 +4,11 @@ You already know how to configure a Talon FX, run it at a speed with `VelocityVo
 
 This recipe is about **tuning** a shooter, not designing one. The mechanism is taken as it is.
 
-This is the teaching track. You will work in simulation first, and the last step moves to a real robot. If you already know this material and need to bring up a competition robot, use the [competition checklist](COMPETITION_CHECKLIST.md).
+**This is how you learn to tune a shooter, not how you tune one on the day.** The recipe is slow on purpose: you predict, break things, and measure them again to see why each number is what it is.
+
+Tuning a real robot is much shorter. You calculate what you can, check directions, measure a few values and tune the feedback, without the predictions and what-if experiments. That is the [competition checklist](COMPETITION_CHECKLIST.md). The safety checks stay.
+
+Here you work in simulation first, and the last step moves to a real robot.
 
 The steps match the arm and elevator recipes. If you've done one, watch for what's different: **you control speed, not position, and there is no gravity to hold.**
 
